@@ -1,182 +1,114 @@
-### Features
+# NASA APOD Wallpaper Setter
 
-- Automatically sets NASA Astronomical Picture of the Day as desktop wallpaper.
-- Manually select a date from user friendly GUI and set that date's image as the desktop wallpaper.
-- Saves the images in local user drive for future use.
+Automatically sets NASA's Astronomy Picture of the Day (APOD) as your Windows desktop wallpaper. Includes Tkinter GUI for browsing past pictures and choosing how the image is displayed, including a Span option for multi-monitor setups.
+> **Windows only.** The wallpaper functions use Windows system calls and the registry.
+This project is based on [ShikharSahu's NasaApodDesktopWallpaperSetter](https://github.com/ShikharSahu/NasaApodDesktopWallpaperSetter). The original code, README, and license are kept, with updates for the new NASA API and added features.
+## Features
 
+- Sets the daily APOD image as your desktop wallpaper, from the command line or a scheduled task.
+- A GUI ('apod_gui.py') to load the latest picture or a recent date, preview it and read its title and explanation.
+- Wallpaper styles: **Fill**, **Fit**, **Stretch**, **Center**, and **Span (all monitors)**.
+- Span creates an image sized to your combined desktop, so one picture runs across all monitors.
+- Saves downloaded images to 'Pictures\APOD' and skips files you already have.
 
-# Nasa Apod Wallpaper Setter
+## Requirements
+- Windows 10 or 11
+- Python 3.8 or newer, added to PATH during installation
+- Internet access'
+- A NASA API key (free, see below)
 
-![Logo](https://github.com/ShikharSahu/imageRepo/blob/main/apodLogo.jpg?raw=true)
+## Installation
 
-![stars](https://img.shields.io/github/stars/ShikharSahu/NasaApodDesktopWallpaperSetter) ![forks](https://img.shields.io/github/forks/ShikharSahu/NasaApodDesktopWallpaperSetter) ![issues](https://img.shields.io/github/issues/ShikharSahu/NasaApodDesktopWallpaperSetter) ![license](https://img.shields.io/github/license/ShikharSahu/NasaApodDesktopWallpaperSetter) 
+1. Clone the repository:
 
+   ```
+   git clone https://github.com/binderyamb1214/NasaApodDesktopWallpaperSetter.git
+   cd NasaApodDesktopWallpaperSetter
+   ```
+2. Install the required packages
 
-## Installing the prequisites
+   ```
+   python -m pip install -r requirements.txt
+   ```
 
-**Reminder that right now, this only works on windows.**
+   Or install them directly:
 
-### Python 3
+   ```
+   python -m pip install requests pillow
 
-Make sure you have python3 installed on your device. You can learn how to do this from [here](https://docs.python.org/3/using/windows.html)
-In the install dialog box, make sure you add Python 3 to the PATH.
+## Get a NASA API key
 
-#### Tip: Opening cmd in any folder
-Assuming that in File Explorer you have opened the target directory/folder, do this:
+The bundled 'DEMO_KEY' is limited to 30 requests per hour. For regular use, get your own free key:
 
-1. Click on address bar, alternatively press Alt+D
+1. Go to https://api.nasa.gov and enter your name and email.
+2. Copy the key from the email.
+3. Set it as an environment variable in cmd:
+   ```
+   setx NASA_API_KEY "your_key_here"
+   ```
+4. Close and reopen cmd so the change takes effect.
 
-2. Now when address bar is highlighted, type cmd in the bar.
+If 'NASA_API_KEY' isn't set, the script falls back to 'DEMO_KEY'.
 
-3. Press Enter key
+## Usage
 
-Make sure you have pip installed on your pc.
-Open cmd and run.
-```
-pip --version
-```
-You'll get a version as shown below.
-```
-pip 21.3.1 <long path name>
-```
-If you get a error, install pip.
-
-### Clone the repository
-
-To check if you already have git installed.
-Run the following on cmd.
-```
-git --version
-```
-If installed, you'll get the output like:
-```
-git version 2.24.1.windows.2
-```
-If not installed, you can install git from [here](https://git-scm.com/book/en/v2/Getting-Started-Installing-Git)
-
-Now go to a folder anywhere in your system where you wish to clone the repository.
-Open cmd in that directory.
-
-Learn how to traverse folders in cmd from [here](https://www.digitalcitizen.life/command-prompt-how-use-basic-commands/)
-
-To clone the repo, in the desired folder - open cmd and run the following:
+### GUI
 
 ```
-git clone https://github.com/ShikharSahu/NasaApodDesktopWallpaperSetter.git
+python apod_gui.py
 ```
 
-### Required packages
-Run the below commands one by one and make sure there are no errors.
-```
-pip install -r requirements.txt
-```
-*OR*
-Just go to the cloned repository and run the following on cmd:
-```
-pip install win10toast
-pip install tkcalendar
-pip install Pillow
-pip install requests
-```
+- The window opens with the latest picture.
+- To view an older picture, type a date as 'YYYY-MM-DD'and click "Load". Only the most recent 100 entries can be searched by date.
+- Choose a style from the dropdown, then click  **Set as wallpaper**.
 
-## Run the Program
+### Command line
 
-### Trial Run 
-On the cmd, make sure the cloned repo is open.
-Run:
 ```
 python apod_wallpaper_setter.py
 ```
-See if the wallpaper is changed.
-If it works, **voila!**
-else try to debug the errors.
-If nothing works, you can contatct me.
 
-### Create a batch file
+This downloads today's picture and sets it as your wallpaper.
 
-Open nasa_apod_wallpaper_batch_file.bat
-Change the *D:\PythonAuto\* in the file, to the location where you have cloned the repo and where *apod_wallpaper_setter.py* is accessible.
+### Automatic updates with Task Scheduler
 
-For Example: I had this file in D drive, in a folder named PythonAuto
+1. Open **Task Scheduler** and click **Create Basic Talk**.
+2. Give it a name, such as "NASA APOD Wallpaper", and choose **Daily**.
+3. Pick a time when your PC is usually on and unlocked.
+4. For **Program/script**, enter the full path to your Python, for example, `C:\Users\YOUR_NAME\anaconda3\python.exe`
+5. For **Add arguments**, enter `apod_wallpaper_setter.py`.
+6. For **Start in**, enter the project folder, for example `C:\Users\YOUR_NAME\NasaApodDesktopWallpaperSetter`.
+7. Finish, then right-click the task and choose **Run** to test it.
 
-Just double click the batch file to see if it updates your wallpaper.
-Make sure you have the right path in the batchfile.
+## Project files
 
-Note :
-+ Make sure you've entered the correct path
-+ Make sure you can access internet through python on your device.
+| File | Purpose |
+| --- | --- |
+| `apod_gui.py` | Tkinter GUI |
+| `wallpaper.py` | Wallpaper styles, registry settings, and Span image creation |
+| `apod_wallpaper_setter.py` | Command-line script for the daily wallpaper |
+| `requirements.txt` | Python packages |
 
+Saved images are stored in `C:\Users\YOUR_NAME\Pictures\APOD`.
 
-### Manual Wallpaper Setter
-In the command promt, with the cloned repo open in it, run:
-```
-python manual_wallpaper_changer.py
-```
-A window will open:
+## Notes
+- Span uses the combined size of all monitors. If your screens have different resolutions or scaling, the crop may not line up perfectly. Setting the same scale in Windows Display settings helps.
+- IF the wallpaper doesn't change, try selecting a different style and setting it again.
+- NASA is moving APOD to a new API endpoint, and the legacy API will be archived on December 1, 2026. This project uses the new endpoint.
 
-![Gui Image](https://github.com/ShikharSahu/imageRepo/blob/main/NasaApodReadMe/apodGui.jpeg?raw=true)
-
-Select the date and click on "set as wallpaper".
-You can select any date from 2008 to today.
-
-Click on "Use Today's Pic" to use today's pic.
-
-### Set Automatic Wallpaper changer
-You can refer to [this](https://www.geeksforgeeks.org/schedule-a-python-script-to-run-daily/) article to setup automatic Wallpaper changer.
-
-1. Make sure you have edited the batch file and it is working.
-2. Go to Windows search bar and search "Task Scheduler".
-3. Click on ‘Create Basic Task….’ in the Actions Tab. And give a suitable Name like "NASA APOD Auto WAllpaper", and Description of your task that you want to Automate and click on Next.
-4. In the next step, you have to select at what time intervals your script should be executed. Select ‘Daily’ and click Next. Now you need to specify at what time your Python Script should be executed daily and then Click on Next. I reccommend using a time when your PC is most likely to be on and unlocked. For me, it was 2pm. For this test, I recommend choosing 10 mins after current time. Later you can edit this time.
-5. Click on browse and find and select the batch file we had edited. Now click Next.
-6. See if everything looks fine. Then click on finish.
-
-### Note:
-
-+ You are only allowed to make 30 API calls per hours. This is due to the demo key. You can bypass this by generating a real key from [here](https://api.nasa.gov/) and updating it in wallpaper_utility.py
-+ Saved images are stored in "C:\Users\ [USERNAME]\Pictures\NasaApod"
-
-## References:
-
-+ NASA APOD : https://apod.nasa.gov/apod/
-
-+ NASA APOD API: https://github.com/nasa/apod-api
-
-## My Desktop:
-**Date:**
-
-+ **2021 April 26**
-
-![2021 April 26](https://github.com/ShikharSahu/imageRepo/blob/main/NasaApodReadMe/2021-04-26.jpeg?raw=true)
-
-+ **2021 February 14**
-
-![2021 April 26](https://github.com/ShikharSahu/imageRepo/blob/main/NasaApodReadMe/2021-02-14.jpeg?raw=true)
-
-+ **2019 October 22**
-
-![2019 October 22](https://github.com/ShikharSahu/imageRepo/blob/main/NasaApodReadMe/2019-10-22.jpeg?raw=true)
-
-+ **2019 May 11**
-
-![2019 May 11](https://github.com/ShikharSahu/imageRepo/blob/main/NasaApodReadMe/2019-05-11.jpeg?raw=true)
+## Screenshots
+<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/67fdbb5c-b038-4b05-8a50-60bb76ef151c" />
+<img width="1917" height="1075" alt="image" src="https://github.com/user-attachments/assets/23eec0dc-3dbb-46ba-8819-48734a11edea" />
 
 
 
-License
------------
-```
-    Copyright 2021 Shikhar Sahu
+## Credits
 
-    Licensed under the Apache License, Version 2.0 (the "License");
-    you may not use this file except in compliance with the License.
-    You may obtain a copy of the License at
+- Original project: [ShikharSahu](https://github.com/ShikharSahu/NasaApodDesktopWallpaperSetter)
+- Images and data: [NASA APOD](https://apod.nasa.gov/apod/)
 
-       http://www.apache.org/licenses/LICENSE-2.0
+## License
 
-    Unless required by applicable law or agreed to in writing, software
-    distributed under the License is distributed on an "AS IS" BASIS,
-    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-    See the License for the specific language governing permissions and
-    limitations under the License.
-```
+Copyright 2021 Shikhar Sahu
+
+Licensed under the Apache License, Version 2.0. See the [LICENSE](LICENSE) file for details.
