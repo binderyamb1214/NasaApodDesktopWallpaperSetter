@@ -21,7 +21,8 @@ def cover_crop(img, width, height):
 
 def compose_wallpaper(src_path, out_path, size, date_str, weather,affirmation, history, font_path):
     W, H = size
-    base = cover_crop(Image.open(src_path).convert("RGBA"), W, H)
+    with Image.open(src_path) as src:
+        base = cover_crop(src.convert("RGBA"), W, H)
     overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     draw = ImageDraw.Draw(overlay)
 
