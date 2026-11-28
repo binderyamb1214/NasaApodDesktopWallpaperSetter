@@ -29,7 +29,7 @@ Based on [ShikharSahu's NasaApodDesktopWallpaperSetter](https://github.com/Shikh
 1. Clone the repository:
 
    ```
-   git clone https://github.com/YOUR_USERNAME/NasaApodDesktopWallpaperSetter.git
+   git clone https://github.com/binderyamb1214/NasaApodDesktopWallpaperSetter.git
    cd NasaApodDesktopWallpaperSetter
    ```
 
