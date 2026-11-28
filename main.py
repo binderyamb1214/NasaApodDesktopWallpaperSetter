@@ -5,7 +5,6 @@ import logging
 import datetime
 
 from nasa_api import fetch_entry, find_image_url, download_image, SAVE_DIR
-from daily_info import get_weather, get_affirmation, on_this_day
 from compose import compose_wallpaper
 from wallpaper import set_wallpaper, enable_dpi_awareness
 from daily_info import get_weather, get_affirmation, on_this_day, detect_location
