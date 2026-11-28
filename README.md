@@ -1,6 +1,6 @@
 # NASA APOD Daily Wallpaper
 
-Turns NASA's Astronomy Picture of the Day into a daily Windows wallpaper. The picture is combined with the date, your local weather, a daily affirmation, and "On this day" events from history.
+Turns NASA's Astronomy Picture of the Day into a daily Windows wallpaper. The picture combines the date, your local weather, a daily affirmation, and "On this day" events from history.
 
 > **Windows only.** Wallpaper setting and Task Scheduler use Windows-specific features.
 
@@ -106,7 +106,7 @@ python apod_gui.py
 ```
 
 - The window opens with the latest picture.
-- Type a date as `YYYY-MM-DD` and click **Load** to view a past picture. Only the newest 100 entries can be searched by date.
+- Type a date as `YYYY-MM-DD` and click **Load** to view a past picture. You can search only the newest 100 entries by date.
 - Choose a style and click **Set as wallpaper**.
 
 ### Run automatically with Task Scheduler
