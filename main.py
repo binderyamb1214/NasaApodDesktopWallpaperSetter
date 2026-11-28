@@ -8,6 +8,7 @@ from nasa_api import fetch_entry, find_image_url, download_image, SAVE_DIR
 from daily_info import get_weather, get_affirmation, on_this_day
 from compose import compose_wallpaper
 from wallpaper import set_wallpaper, enable_dpi_awareness
+from daily_info import get_weather, get_affirmation, on_this_day, detect_location
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 DEFAULTS = {
@@ -33,6 +34,19 @@ def screen_size():
     u = ctypes.windll.user32
     return u.GetSystemMetrics(0), u.GetSystemMetrics(1)
 
+def cleanup_old_wallpapers(days=7):
+    cutoff = datetime.datetime.now() - datetime.timedelta(days=days)
+    for name in os.listdir(SAVE_DIR):
+        if not (name.startswith("wallpaper_") and name.endswith(".jpg")):
+            continue
+        path = os.path.join(SAVE_DIR, name)
+        modified = datetime.datetime.fromtimestamp(os.path.getmtime(path))
+        if modified < cutoff:
+            try:
+                os.remove(path)
+                logging.getLogger("main").info("Deleted old wallpaper: %s", name)
+            except OSError:
+                logging.getLogger("main").exception("Could not delete %s", name)
 
 def main():
     logging.basicConfig(
@@ -52,11 +66,17 @@ def main():
         photo = download_image(find_image_url(item), item["date"])
         log.info("Picture: %s", item.get("title"))
 
-        weather = f"{cfg['city']}: {get_weather(cfg['lat'], cfg['lon'])}"
+        loc = detect_location() if cfg.get("auto_location", True) else None
+        if loc:
+            city, lat, lon = loc
+        else:
+            city, lat, lon = cfg["city"], cfg["lat"], cfg["lon"]
+        weather = f"{city}: {get_weather(lat, lon)}"
         affirmation = get_affirmation(date_str)
         history = on_this_day(cfg["history_count"])
 
-        out = os.path.join(SAVE_DIR, f"wallpaper_{date_str}.jpg")
+        stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+        out = os.path.join(SAVE_DIR, f"wallpaper_{stamp}.jpg")
         compose_wallpaper(
             photo, out, screen_size(),
             date_str=f"{date_str} ({today:%a})",
@@ -68,6 +88,7 @@ def main():
 
         # The image is already full-screen, so use Fill (not Span)
         set_wallpaper(out, "Fill")
+        cleanup_old_wallpapers()
         log.info("Wallpaper set: %s", out)
         print("Wallpaper updated.")
     except Exception:

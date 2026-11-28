@@ -67,3 +67,14 @@ def on_this_day(count=3):
     except Exception:
         log.exception("On this day lookup failed")
         return []
+
+def detect_location():
+    """Return (city, lat, lon) based on the internet connection, or None."""
+    try:
+        r = requests.get("https://ipapi.co/json/", headers=HEADERS, timeout=10)
+        r.raise_for_status()
+        d = r.json()
+        return d["city"], d["latitude"], d["longitude"]
+    except Exception:
+        log.exception("Location lookup failed")
+        return None
