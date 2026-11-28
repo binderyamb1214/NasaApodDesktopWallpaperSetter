@@ -3,6 +3,7 @@ import re
 import html
 import ctypes
 import datetime
+import threading
 import requests
 import tkinter as tk
 from tkinter import messagebox
@@ -88,8 +89,10 @@ class ApodApp:
         tk.Label(top, text="Date (YYYY-MM-DD, blank = latest):").pack(side="left")
         self.date_entry = tk.Entry(top, width=14)
         self.date_entry.pack(side="left", padx=6)
-        tk.Button(top, text="Load", command=self.load).pack(side="left")
-        tk.Button(top, text="Latest", command=self.load_latest).pack(side="left", padx=6)
+        self.load_button = tk.Button(top, text="Load", command=self.load)
+        self.load_button.pack(side="left")
+        self.latest_button = tk.Button(top, text="Latest", command=self.load_latest)
+        self.latest_button.pack(side="left", padx=6)
 
         # Preview
         self.image_label = tk.Label(root, text="No picture loaded", bg="#111", fg="#ccc",
@@ -135,28 +138,53 @@ class ApodApp:
                 messagebox.showerror("Invalid date", "Please use the format YYYY-MM-DD.")
                 return
 
-        self.set_button.config(state="disabled")
+        self.set_busy(True)
         self.set_status("Loading from NASA...")
+        threading.Thread(target=self._load_worker, args=(date_str,), daemon=True).start()
+
+    def _load_worker(self, date_str):
+        """Runs in a background thread. Never touch widgets here; use root.after."""
         try:
             item = fetch_entry(date_str)
-            if item.get("media_type") != "image":
-                self.show_info(item)
-                self.image_label.config(image="", text="This entry is a video. No image to set.")
-                self.preview = None
-                self.current_path = None
-                self.set_status("Video entry, nothing to set")
-                return
-
-            url = find_image_url(item)
-            self.set_status("Downloading image...")
-            self.current_path = download_image(url, item["date"])
-            self.show_preview(self.current_path)
-            self.show_info(item)
-            self.set_button.config(state="normal")
-            self.set_status(f"Loaded {item['date']}")
+            path = None
+            if item.get("media_type") == "image":
+                url = find_image_url(item)
+                self.root.after(0, self.set_status, "Downloading image...")
+                path = download_image(url, item["date"])
+            self.root.after(0, self._load_done, item, path)
         except Exception as e:
-            self.set_status("Error")
-            messagebox.showerror("Error", str(e))
+            self.root.after(0, self._load_failed, e)
+
+    def _load_done(self, item, path):
+        self.set_busy(False)
+        self.show_info(item)
+        if path is None:
+            self.image_label.config(image="", text="This entry is a video. No image to set.")
+            self.preview = None
+            self.current_path = None
+            self.set_status("Video entry, nothing to set")
+            return
+        try:
+            self.show_preview(path)
+        except Exception as e:
+            self._load_failed(e)
+            return
+        self.current_path = path
+        self.set_button.config(state="normal")
+        self.set_status(f"Loaded {item['date']}")
+
+    def _load_failed(self, e):
+        self.set_busy(False)
+        self.set_status("Error")
+        messagebox.showerror("Error", str(e))
+
+    def set_busy(self, busy):
+        """Disable the controls while a load is in progress so loads can't overlap."""
+        state = "disabled" if busy else "normal"
+        self.load_button.config(state=state)
+        self.latest_button.config(state=state)
+        if busy:
+            self.set_button.config(state="disabled")
 
     def show_preview(self, path):
         img = Image.open(path)
