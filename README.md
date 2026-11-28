@@ -1,20 +1,27 @@
-# NASA APOD Wallpaper Setter
+# NASA APOD Daily Wallpaper
 
-Automatically sets NASA's Astronomy Picture of the Day (APOD) as your Windows desktop wallpaper. Includes Tkinter GUI for browsing past pictures and choosing how the image is displayed, including a Span option for multi-monitor setups.
-> **Windows only.** The wallpaper functions use Windows system calls and the registry.
-This project is based on [ShikharSahu's NasaApodDesktopWallpaperSetter](https://github.com/ShikharSahu/NasaApodDesktopWallpaperSetter). The original code, README, and license are kept, with updates for the new NASA API and added features.
+Turns NASA's Astronomy Picture of the Day into a daily Windows wallpaper. The picture is combined with the date, your local weather, a daily affirmation, and "On this day" events from history.
+
+> **Windows only.** Wallpaper setting and Task Scheduler use Windows-specific features.
+
+Based on [ShikharSahu's NasaApodDesktopWallpaperSetter](https://github.com/ShikharSahu/NasaApodDesktopWallpaperSetter). See the License section for details.
+
 ## Features
 
-- Sets the daily APOD image as your desktop wallpaper, from the command line or a scheduled task.
-- A GUI ('apod_gui.py') to load the latest picture or a recent date, preview it and read its title and explanation.
-- Wallpaper styles: **Fill**, **Fit**, **Stretch**, **Center**, and **Span (all monitors)**.
-- Span creates an image sized to your combined desktop, so one picture runs across all monitors.
-- Saves downloaded images to 'Pictures\APOD' and skips files you already have.
+- Downloads the latest NASA APOD picture (new API endpoint)
+- Shows the date and current weather in the top-right corner
+- Shows an affirmation and "On this day" events in one panel
+- Detects your city automatically from your internet connection
+- Sets the wallpaper with a fit style (Fill, Fit, Stretch, Center, or Span)
+- Runs automatically at login or on a daily schedule with Task Scheduler
+- Deletes generated wallpapers older than 7 days
+- Includes a GUI (`apod_gui.py`) for browsing past dates
 
 ## Requirements
+
 - Windows 10 or 11
 - Python 3.8 or newer, added to PATH during installation
-- Internet access'
+- Internet access
 - A NASA API key (free, see below)
 
 ## Installation
@@ -22,35 +29,75 @@ This project is based on [ShikharSahu's NasaApodDesktopWallpaperSetter](https://
 1. Clone the repository:
 
    ```
-   git clone https://github.com/binderyamb1214/NasaApodDesktopWallpaperSetter.git
+   git clone https://github.com/YOUR_USERNAME/NasaApodDesktopWallpaperSetter.git
    cd NasaApodDesktopWallpaperSetter
    ```
-2. Install the required packages
+
+2. Install the required packages:
 
    ```
    python -m pip install -r requirements.txt
    ```
 
-   Or install them directly:
-
-   ```
-   python -m pip install requests pillow
-
 ## Get a NASA API key
 
-The bundled 'DEMO_KEY' is limited to 30 requests per hour. For regular use, get your own free key:
+The bundled `DEMO_KEY` allows only 30 requests per hour. For regular use, get your own free key:
 
 1. Go to https://api.nasa.gov and enter your name and email.
 2. Copy the key from the email.
 3. Set it as an environment variable in cmd:
+
    ```
    setx NASA_API_KEY "your_key_here"
    ```
+
 4. Close and reopen cmd so the change takes effect.
 
-If 'NASA_API_KEY' isn't set, the script falls back to 'DEMO_KEY'.
+If `NASA_API_KEY` isn't set, the script falls back to `DEMO_KEY`.
+
+## Configuration
+
+Settings live in `config.json`:
+
+```json
+{
+  "city": "Seoul",
+  "lat": 37.57,
+  "lon": 126.98,
+  "font": "C:\\Windows\\Fonts\\malgun.ttf",
+  "history_count": 3,
+  "style": "Fill",
+  "auto_location": true
+}
+```
+
+| Setting | Meaning |
+| --- | --- |
+| `city`, `lat`, `lon` | Fallback location, used if automatic detection fails or is turned off |
+| `font` | Font file for the text. Malgun Gothic supports Korean and English. |
+| `history_count` | Number of "On this day" events to show |
+| `style` | Wallpaper style used by the GUI (`Fill`, `Fit`, `Stretch`, `Center`, `Span (all monitors)`) |
+| `auto_location` | `true` to detect your city from your IP address, `false` to use the fallback |
 
 ## Usage
+
+### Daily wallpaper
+
+```
+python main.py
+```
+
+This runs the whole pipeline once and sets the result as your wallpaper. Details are written to `apod.log`.
+
+### Double-click shortcut
+
+Use `run_apod.bat` (create it as shown below) and right-click it to send a shortcut to your desktop.
+
+```bat
+@echo off
+cd /d "C:\Users\YOUR_NAME\NasaApodDesktopWallpaperSetter"
+"C:\Users\YOUR_NAME\anaconda3\python.exe" main.py
+```
 
 ### GUI
 
@@ -59,53 +106,51 @@ python apod_gui.py
 ```
 
 - The window opens with the latest picture.
-- To view an older picture, type a date as 'YYYY-MM-DD'and click "Load". Only the most recent 100 entries can be searched by date.
-- Choose a style from the dropdown, then click  **Set as wallpaper**.
+- Type a date as `YYYY-MM-DD` and click **Load** to view a past picture. Only the newest 100 entries can be searched by date.
+- Choose a style and click **Set as wallpaper**.
 
-### Command line
+### Run automatically with Task Scheduler
 
-```
-python apod_wallpaper_setter.py
-```
+1. Open **Task Scheduler** and click **Create Task**.
+2. **General:** name it "NASA APOD auto Wallpaper."
+3. **Triggers:** click **New**, choose **At log on** (and optionally **Daily** for a fixed time too).
+4. **Actions:** click **New** and set:
+   - **Program/script:** the full path to your `python.exe`
+   - **Add arguments:** `main.py`
+   - **Start in:** `C:\Users\YOUR_NAME\NasaApodDesktopWallpaperSetter`
+5. Optional: on the **Triggers** tab, set **Delay task for** to 30 seconds so your internet connection is ready.
 
-This downloads today's picture and sets it as your wallpaper.
-
-### Automatic updates with Task Scheduler
-
-1. Open **Task Scheduler** and click **Create Basic Talk**.
-2. Give it a name, such as "NASA APOD Wallpaper", and choose **Daily**.
-3. Pick a time when your PC is usually on and unlocked.
-4. For **Program/script**, enter the full path to your Python, for example, `C:\Users\YOUR_NAME\anaconda3\python.exe`
-5. For **Add arguments**, enter `apod_wallpaper_setter.py`.
-6. For **Start in**, enter the project folder, for example `C:\Users\YOUR_NAME\NasaApodDesktopWallpaperSetter`.
-7. Finish, then right-click the task and choose **Run** to test it.
+If the task fails, open the **History** tab for the error. You can enable history from the **Action** menu with **Enable All Tasks History**.
 
 ## Project files
 
 | File | Purpose |
 | --- | --- |
-| `apod_gui.py` | Tkinter GUI |
-| `wallpaper.py` | Wallpaper styles, registry settings, and Span image creation |
-| `apod_wallpaper_setter.py` | Command-line script for the daily wallpaper |
+| `main.py` | Runs the full pipeline (used by Task Scheduler) |
+| `nasa_api.py` | Gets the NASA picture and downloads it |
+| `daily_info.py` | Weather, location detection, affirmation, and "On this day" events |
+| `compose.py` | Draws the text panel onto the picture with Pillow |
+| `wallpaper.py` | Sets the wallpaper and its style through Windows |
+| `apod_gui.py` | Tkinter GUI for browsing and setting past pictures |
+| `config.json` | Settings |
 | `requirements.txt` | Python packages |
 
-Saved images are stored in `C:\Users\YOUR_NAME\Pictures\APOD`.
+Saved files are stored in `C:\Users\YOUR_NAME\Pictures\APOD`.
 
-## Notes
-- Span uses the combined size of all monitors. If your screens have different resolutions or scaling, the crop may not line up perfectly. Setting the same scale in Windows Display settings helps.
-- IF the wallpaper doesn't change, try selecting a different style and setting it again.
-- NASA is moving APOD to a new API endpoint, and the legacy API will be archived on December 1, 2026. This project uses the new endpoint.
+## Troubleshooting
 
-## Screenshots
-<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/67fdbb5c-b038-4b05-8a50-60bb76ef151c" />
-<img width="1917" height="1075" alt="image" src="https://github.com/user-attachments/assets/23eec0dc-3dbb-46ba-8819-48734a11edea" />
-
-
+- **Wallpaper doesn't change:** check `apod.log`. Also make sure Windows is set to **Picture** (not **Slideshow**) under Settings > Personalization > Background.
+- **Task Scheduler error 203 or "directory name is invalid":** set **Start in** to the project folder with no quotes or trailing backslash, or use `run_apod.bat` as the action.
+- **Wrong city:** set `"auto_location": false` and change `city`, `lat`, and `lon`.
+- **Weather unavailable:** check your internet connection. The rest of the wallpaper still works.
 
 ## Credits
 
 - Original project: [ShikharSahu](https://github.com/ShikharSahu/NasaApodDesktopWallpaperSetter)
 - Images and data: [NASA APOD](https://apod.nasa.gov/apod/)
+- Weather: [Open-Meteo](https://open-meteo.com/)
+- Location: [ipapi.co](https://ipapi.co/)
+- "On this day" events: [Wikipedia](https://en.wikipedia.org/)
 
 ## License
 
